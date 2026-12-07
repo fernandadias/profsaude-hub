@@ -1,0 +1,6 @@
+# notas de trabalho ficam só no computador
+NOTAS.md
+# originais das fotos: o site usa as versões em webp
+imagens/pessoas/*.png
+.vercel
+.DS_Store

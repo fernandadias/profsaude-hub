@@ -1,0 +1,465 @@
+/* Hub da turma PROFSAÚDE · prévia de 28/11/2026, como versão final
+   A camada comum é neutra de propósito: quem leva cor é cada produto.
+   Tipografia (01/12): uma família só, a Atkinson Hyperlegible. Next nos títulos e no texto,
+   Mono nos rótulos (os nomes dos campos e o nome na lombada). */
+
+:root {
+  --papel: #F6F6F2;
+  --superficie: #FFFFFF;
+  --tinta: #15181C;
+  --tinta-2: #474D55;
+  --tinta-3: #60666E;
+  --linha: #E1E2DC;
+  --linha-forte: #C9CBC3;
+  --azul: #0B6F9C;
+
+  /* As quatro cores do símbolo do PROFSAÚDE, só em detalhe */
+  --ps-azul: #00A0D8;
+  --ps-verde: #00988A;
+  --ps-laranja: #E8782F;
+  --ps-amarelo: #F0B810;
+
+  --titulo: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --texto: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --rotulo: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
+  --codigo: "Kode Mono", ui-monospace, monospace;
+
+  --gutter: 16px;
+  --largura: 1200px;
+  --raio: 14px;
+  --sair: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (min-width: 720px) { :root { --gutter: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--texto);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; font-weight: 700; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; border-radius: 4px; }
+[tabindex="-1"]:focus { outline: none; }
+
+.container { width: 100%; max-width: calc(var(--largura) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* Rótulo: o nome de um campo (Autoria, Formato, Orientou...), em Atkinson Hyperlegible Mono */
+.ficha dt, .pessoa__papel, .orientador__papel, .orientador__rotulo, .vizinho__rotulo, .rodape__rotulo {
+  font-family: var(--rotulo); font-size: 0.75rem; font-weight: 500; line-height: 1.3;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinta-3);
+}
+
+.pular {
+  position: absolute; left: 12px; top: -60px; z-index: 50;
+  background: var(--tinta); color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none;
+}
+.pular:focus { top: 12px; }
+
+/* ---------- Topo ---------- */
+.topo {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--papel) 88%, transparent);
+  backdrop-filter: saturate(1.2) blur(10px);
+  -webkit-backdrop-filter: saturate(1.2) blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.topo::before {
+  content: ""; display: block; height: 4px;
+  background: linear-gradient(90deg, var(--ps-azul) 0 25%, var(--ps-verde) 25% 50%, var(--ps-amarelo) 50% 75%, var(--ps-laranja) 75% 100%);
+}
+.topo__barra { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+.marca { display: flex; align-items: center; gap: 14px; text-decoration: none; min-width: 0; }
+.marca__logo { width: auto; height: 26px; }
+.marca__logo--todas { display: none; }
+@media (min-width: 600px) {
+  .marca__logo--so { display: none; }
+  .marca__logo--todas { display: block; height: 32px; }
+}
+@media (min-width: 720px) { .marca__logo--todas { height: 36px; } }
+.marca__sep { width: 1px; height: 24px; background: var(--linha-forte); flex: none; }
+.marca__nome { font-family: var(--titulo); font-size: 1.0625rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.topo__nav { display: flex; gap: 4px; }
+.topo__nav a {
+  text-decoration: none; font-size: 0.9375rem; font-weight: 500; color: var(--tinta-2);
+  padding: 8px 12px; border-radius: 999px; transition: background-color 0.2s, color 0.2s;
+}
+.topo__nav a:hover { background: var(--superficie); color: var(--tinta); }
+.topo__nav a[aria-current="page"] { color: var(--tinta); background: var(--superficie); box-shadow: inset 0 0 0 1px var(--linha); }
+.so-largo, .so-desktop { display: none; }
+@media (min-width: 720px) { .so-largo { display: inline; } }
+@media (min-width: 960px) { .so-desktop { display: inline; } }
+@media (max-width: 599px) { .marca__sep, .marca__nome { display: none; } .topo__nav a { padding: 8px 10px; } }
+@media (max-width: 360px) { .marca__logo { height: 22px; } }
+
+/* ---------- Entrada ---------- */
+.abertura { padding-block: 56px 72px; }
+.abertura__grade { display: grid; gap: 48px; align-items: end; }
+@media (min-width: 960px) {
+  .abertura { padding-block: 88px 96px; }
+  .abertura__grade { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 64px; }
+}
+.abertura__sobre { font-size: 0.9375rem; font-weight: 500; color: var(--tinta-3); margin-bottom: 20px; }
+.abertura h1 {
+  font-family: var(--titulo); font-weight: 700;
+  font-size: clamp(3rem, 1.6rem + 5.4vw, 5.75rem);
+  line-height: 0.98; letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.abertura__lead { margin-top: 28px; max-width: 34em; font-size: 1.1875rem; line-height: 1.55; color: var(--tinta-2); text-wrap: pretty; }
+.abertura__acoes { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+
+/* ---------- Estante ----------
+   Cada lombada é o vão na prateleira; o livro dentro dela é o que sai.
+   Passar o mouse puxa o livro pelo topo, como quem engancha o dedo nele;
+   o vão escuro aparece atrás. Clicar tira o livro e abre a página. */
+/* 350px no celular (eram 300) para o nome completo caber na lombada em 11px */
+.estante {
+  position: relative;
+  display: flex; align-items: flex-end; gap: 6px;
+  height: 350px; padding-inline: 10px;
+}
+.estante::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px;
+  background: var(--tinta); border-radius: 2px;
+}
+@media (min-width: 600px) { .estante { height: 360px; gap: 8px; } }
+@media (min-width: 960px) { .estante { height: 460px; gap: 10px; padding-inline: 16px; } }
+
+.lombada {
+  --fundo: #fff; --tinta-l: var(--tinta);
+  position: relative; display: block; flex: 1 1 0; min-width: 0; max-width: 96px; height: var(--h, 90%);
+  border-radius: 6px 6px 2px 2px;
+  text-decoration: none;
+  perspective: 640px; perspective-origin: 50% 0%;
+  transition: background-color 0.45s var(--sair), box-shadow 0.45s var(--sair);
+}
+.lombada:focus-visible { outline-offset: 6px; }
+.livro {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 20px 0 12px;
+  background: var(--fundo); color: var(--tinta-l);
+  border-radius: 6px 6px 2px 2px;
+  box-shadow: inset -7px 0 0 rgb(0 0 0 / 0.09), inset 1px 0 0 rgb(255 255 255 / 0.18), 0 1px 0 rgb(0 0 0 / 0.05);
+  transform-origin: 50% 100%;
+  transition: transform 0.55s var(--sair), box-shadow 0.55s var(--sair), filter 0.55s var(--sair);
+}
+/* Os dois frisos da lombada, em cima e embaixo */
+.livro::before, .livro::after {
+  content: ""; position: absolute; left: 12%; right: 16%; height: 5px;
+  border-block: 1px solid currentColor; opacity: 0.32;
+}
+.livro::before { top: 9px; }
+.livro::after { bottom: 34px; }
+.livro__texto {
+  writing-mode: vertical-rl;
+  display: flex; flex-direction: column; gap: 5px;
+  height: calc(100% - 64px); margin-top: 6px;
+  overflow: hidden;
+}
+.livro__titulo { font-family: var(--titulo); font-size: 1rem; font-weight: 700; line-height: 1.1; text-wrap: balance; }
+/* O nome na lombada: em 11 e 12px, sem transparência, para não cair abaixo do contraste mínimo */
+.livro__autor {
+  font-family: var(--rotulo); font-size: 0.6875rem; font-weight: 500; line-height: 1.25;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.livro__marca { width: 13px; height: auto; flex: none; }
+/* A partir de 19px em negrito o título conta como texto grande, que pede 3:1 */
+@media (min-width: 600px) {
+  .livro__titulo { font-size: 1.1875rem; }
+}
+@media (min-width: 960px) {
+  .livro { padding: 22px 0 14px; }
+  .livro__titulo { font-size: 1.3125rem; }
+  .livro__autor { font-size: 0.75rem; }
+  .livro__marca { width: 15px; }
+  .livro::after { bottom: 38px; }
+}
+
+@media (hover: hover) {
+  .lombada:hover { background: linear-gradient(180deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.07)); box-shadow: inset 0 6px 10px -4px rgb(0 0 0 / 0.25); }
+  .lombada:hover .livro {
+    transform: rotateX(-16deg);
+    filter: brightness(1.05);
+    box-shadow: inset -7px 0 0 rgb(0 0 0 / 0.09), inset 1px 0 0 rgb(255 255 255 / 0.18), 0 28px 30px -16px rgb(0 0 0 / 0.5);
+  }
+}
+.lombada:focus-visible { background: linear-gradient(180deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.07)); }
+.lombada:focus-visible .livro { transform: rotateX(-16deg); }
+
+/* Tirar da estante, depois do clique */
+.lombada--saindo { background: linear-gradient(180deg, rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.08)); }
+.lombada--saindo .livro { animation: livro-sai 0.42s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+@keyframes livro-sai {
+  from { transform: rotateX(-16deg); opacity: 1; }
+  to { transform: rotateX(-8deg) translateZ(240px); opacity: 0; }
+}
+
+/* Entrada das lombadas, uma vez */
+@media (prefers-reduced-motion: no-preference) {
+  .estante--entra .lombada { animation: lombada-entra 0.7s var(--sair) backwards; animation-delay: calc(var(--i) * 70ms + 120ms); }
+  @keyframes lombada-entra { from { transform: translateY(36px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lombada:hover .livro, .lombada:focus-visible .livro { transform: none; }
+}
+
+/* Estante em 3D (estante3d.js, 06/12): os links continuam no lugar das lombadas, transparentes,
+   para foco, leitor de tela e clique; o canvas desenha os livros por baixo deles */
+.estante3d__tela { position: absolute; z-index: 0; pointer-events: none; }
+.estante--3d::after { display: none; }
+.estante--3d .lombada, .estante--3d .lombada:hover, .estante--3d .lombada:focus-visible, .estante--3d .lombada--saindo {
+  z-index: 1; background: none; box-shadow: none; animation: none;
+}
+.estante--3d .livro { visibility: hidden; }
+/* Durante a transição o canvas cobre a tela; a sala escurece por baixo dele */
+.estante3d__tela--cheia { position: fixed; z-index: 70; }
+.estante3d__sala {
+  position: fixed; inset: 0; z-index: 65; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 70% 70% at 50% 45%, #23272D 0%, #121418 70%, #0B0C0E 100%);
+}
+.estante3d--travada { overflow: hidden; scrollbar-gutter: stable; }
+/* Na volta de um produto, o papel cobre a tela até o livro aparecer nele */
+.estante3d__veu { position: fixed; inset: 0; z-index: 75; pointer-events: none; background: var(--papel); }
+
+/* ---------- Botões e links ---------- */
+/* Texto só para leitor de tela (ex.: "abre em nova aba" nos botões de produto) */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.botao {
+  display: inline-flex; align-items: center; gap: 12px;
+  min-height: 52px; padding: 0 22px;
+  border-radius: 999px; border: 0;
+  background: var(--tinta); color: #fff;
+  font: 700 1rem/1 var(--texto); text-decoration: none; cursor: pointer;
+  transition: transform 0.2s var(--sair), background-color 0.2s;
+}
+.botao:hover { background: #2A2F35; }
+.botao:active { transform: scale(0.98); }
+.botao i { font-size: 0.875rem; }
+.botao--sec { background: transparent; color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--linha-forte); }
+.botao--sec:hover { background: var(--superficie); }
+/* "Em aprovação": tem o formato do botão para ocupar o mesmo lugar, mas não é clicável */
+.botao--aprovacao, .botao--aprovacao:hover { background: transparent; color: var(--tinta-2); box-shadow: inset 0 0 0 1.5px var(--linha-forte); cursor: default; }
+.botao--aprovacao:active { transform: none; }
+.link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+  text-decoration-color: var(--linha-forte); transition: text-decoration-color 0.2s;
+}
+.link:hover { text-decoration-color: currentColor; }
+.link--peq { font-size: 0.875rem; }
+.link--peq i { font-size: 0.75rem; }
+
+/* ---------- Pessoas ---------- */
+.avatar {
+  flex: none; display: grid; place-items: center;
+  border-radius: 50%; overflow: hidden;
+  background: var(--fundo); color: var(--tinta-p);
+  font-weight: 700; letter-spacing: 0.02em; line-height: 1;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* Iniciais em negrito a partir de 19px: texto grande, que pede 3:1, para valer também sobre as cores claras dos produtos.
+   O avatar p (alunos nos cards e orientação nos cartões) tem 56px; a foto de 96px serve o 1x e a de 192px o 2x */
+.avatar--p { width: 56px; height: 56px; font-size: 1.375rem; }
+.avatar--m { width: 48px; height: 48px; font-size: 1.1875rem; }
+.avatar--orientacao { background: var(--superficie); color: var(--tinta); box-shadow: inset 0 0 0 2px var(--destaque); }
+
+/* Logo abaixo da descrição, no mesmo espaço dos outros itens do card (sem empurrar para o pé) */
+.pessoas { display: grid; gap: 12px; }
+.pessoa { display: flex; align-items: center; gap: 14px; min-width: 0; }
+
+/* Orientação no card: sem foto, uma linha de crédito embaixo da autoria, separada por um fio */
+.card__orientacao {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+  padding-top: 12px; border-top: 1px solid var(--linha);
+}
+.card__orientacao-papel {
+  font-family: var(--rotulo); font-size: 0.75rem; font-weight: 500; line-height: 1.3;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinta-3);
+}
+.card__orientacao-nome { font-size: 0.9375rem; font-weight: 500; line-height: 1.3; }
+.pessoa__nome { display: block; font-size: 0.9375rem; font-weight: 500; line-height: 1.25; }
+.pessoa__papel { display: block; margin-top: 2px; }
+
+/* ---------- Lista de produtos ---------- */
+.produtos { padding-block: 72px 96px; border-top: 1px solid var(--linha); scroll-margin-top: 68px; }
+.secao__topo { display: grid; gap: 12px; margin-bottom: 44px; }
+@media (min-width: 960px) { .secao__topo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 64px; } }
+.secao__titulo { font-family: var(--titulo); font-weight: 700; font-size: clamp(2rem, 1.4rem + 2vw, 2.875rem); line-height: 1.06; letter-spacing: -0.02em; }
+.secao__texto { color: var(--tinta-2); max-width: 32em; text-wrap: pretty; }
+
+/* Dois trabalhos por linha a partir de 720px (06/12), para o título caber numa linha */
+.cards { list-style: none; display: grid; gap: 56px 28px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 32px; } }
+.card { display: flex; flex-direction: column; gap: 14px; height: 100%; text-decoration: none; }
+.card__capa {
+  position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+  border-radius: var(--raio);
+  background: var(--fundo, var(--superficie));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07);
+  transition: box-shadow 0.3s, transform 0.45s var(--sair);
+}
+.card__capa > img { width: 100%; height: 100%; object-fit: cover; object-position: left top; transition: transform 0.7s var(--sair); }
+.card:hover .card__capa { transform: translateY(-4px); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07), 0 18px 36px -18px rgb(20 24 28 / 0.35); }
+.card:hover .card__capa > img { transform: scale(1.025); }
+/* Todos os títulos no mesmo tamanho, que acompanha a largura do card: 21px na coluna cheia (584px),
+   onde o mais longo ("Guia de direção clínica para os cuidados paliativos na APS") ainda cabe numa linha.
+   Abaixo de 18px não desce: em tela média e no celular o mais longo volta a ter duas linhas */
+.card { container-type: inline-size; }
+.card__titulo { margin-top: 4px; font-family: var(--titulo); font-weight: 700; font-size: clamp(1.125rem, 3.55cqi, 1.3125rem); line-height: 1.15; letter-spacing: -0.012em; text-wrap: balance; }
+.card__linha { color: var(--tinta-2); font-size: 1rem; text-wrap: pretty; }
+
+/* ---------- Quem orientou ---------- */
+.orientacao { padding-block: 72px 96px; border-top: 1px solid var(--linha); scroll-margin-top: 68px; }
+.orientadores { list-style: none; display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.orientador {
+  padding: 24px; border-radius: 18px;
+  background: var(--superficie); box-shadow: 0 0 0 1px var(--linha);
+}
+/* Foto do tamanho da de quem pesquisou, só no topo, ao lado do nome, como no card do produto;
+   o resto do cartão usa a largura inteira */
+.orientador__topo { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.orientador__nome { font-family: var(--titulo); font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
+.orientador__papel { margin-top: 2px; }
+.orientador__bio { margin-top: 16px; font-size: 1rem; color: var(--tinta-2); text-wrap: pretty; }
+.orientador__rotulo { margin-top: 18px; }
+.orientador__produtos { list-style: none; margin-top: 10px; display: grid; gap: 14px; }
+/* Miniatura da capa à esquerda, da altura do título (uma linha) + quem pesquisou: 22 + 2 + 18 = 42px */
+.orientador__produto { display: flex; align-items: flex-start; gap: 12px; width: fit-content; text-decoration: none; }
+.orientador__titulo { display: block; font-weight: 700; line-height: 22px; }
+.orientador__produto:hover .orientador__titulo { text-decoration: underline; text-underline-offset: 4px; }
+.orientador__de { display: block; margin-top: 2px; font-size: 0.875rem; line-height: 18px; color: var(--tinta-3); }
+.miniatura {
+  flex: none; display: block; position: relative; width: 42px; height: 42px; overflow: hidden;
+  border-radius: 8px; object-fit: cover; background: var(--superficie);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+/* O Lattes vem logo depois da bio, antes do que a pessoa orientou */
+.orientador .link--peq { margin-top: 12px; }
+
+/* ---------- Sobre ---------- */
+.sobre { padding-block: 88px; background: var(--superficie); border-block: 1px solid var(--linha); scroll-margin-top: 68px; }
+.sobre__grade { display: grid; gap: 28px; }
+@media (min-width: 960px) { .sobre__grade { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; } }
+.sobre__texto { display: grid; gap: 18px; max-width: 36em; color: var(--tinta-2); font-size: 1.125rem; }
+.sobre__texto p { text-wrap: pretty; }
+.sobre__texto p:first-child { color: var(--tinta); }
+
+/* ---------- Página do produto ---------- */
+.ptt { --fundo: #ECEDE8; --tinta-p: var(--tinta); --destaque: var(--tinta); }
+.ptt__volta { padding-top: 28px; }
+.ptt__volta a { display: inline-flex; align-items: center; gap: 10px; font-size: 0.9375rem; font-weight: 700; color: var(--tinta-2); text-decoration: none; padding: 6px 0; }
+.ptt__volta a:hover { color: var(--tinta); }
+.ptt__volta i { transition: transform 0.25s var(--sair); }
+.ptt__volta a:hover i { transform: translateX(-3px); }
+
+.ptt__topo { display: grid; gap: 40px; padding-block: 32px 64px; align-items: center; }
+@media (min-width: 960px) { .ptt__topo { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding-block: 40px 88px; } }
+.ptt__texto h1 {
+  font-family: var(--titulo); font-weight: 700; font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
+  line-height: 1.05; letter-spacing: -0.022em; text-wrap: balance;
+}
+/* Título longo desce um tamanho, para não sobrar palavra sozinha na coluna estreita */
+.ptt--longo .ptt__texto h1 { font-size: clamp(2rem, 1.35rem + 2vw, 2.75rem); }
+.ptt__sub { margin-top: 20px; font-size: 1.1875rem; color: var(--tinta-2); max-width: 30em; text-wrap: pretty; }
+.ptt__acoes { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* A capa grande mostra a tela do produto, na moldura da cor dele */
+.ptt__capa { margin: 0; padding: clamp(14px, 3vw, 32px); border-radius: 22px; background: var(--fundo); }
+.janela { border-radius: 12px; overflow: hidden; background: var(--superficie); box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 24px 48px -24px rgb(0 0 0 / 0.45); }
+.janela__img { aspect-ratio: 16 / 10; overflow: hidden; position: relative; background: var(--fundo); }
+.janela__img > img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+
+.ptt__corpo { display: grid; gap: 48px; padding-bottom: 88px; }
+@media (min-width: 960px) { .ptt__corpo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: start; } }
+.ptt__secao + .ptt__secao { margin-top: 56px; }
+.ptt__secao h2 { font-family: var(--titulo); font-weight: 700; font-size: 1.75rem; line-height: 1.12; letter-spacing: -0.012em; margin-bottom: 18px; }
+.ptt__secao p { color: var(--tinta-2); font-size: 1.125rem; max-width: 36em; text-wrap: pretty; }
+.ptt__secao p + p { margin-top: 16px; }
+
+.itens { list-style: none; display: grid; border-top: 1px solid var(--linha); }
+.itens li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--linha); font-size: 1.0625rem; text-wrap: pretty; }
+.itens__marca { margin-top: 0.55em; width: 10px; height: 10px; border-radius: 3px; background: var(--destaque); }
+.itens--num { counter-reset: n; }
+.itens--num li { counter-increment: n; }
+.itens--num .itens__marca {
+  margin-top: 0; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--destaque); color: #fff;
+  font-family: var(--rotulo); font-size: 0.8125rem; font-weight: 700;
+}
+.itens--num .itens__marca::before { content: counter(n); }
+
+.ficha { background: var(--superficie); border-radius: 18px; padding: 8px 24px; box-shadow: 0 0 0 1px var(--linha); }
+@media (min-width: 960px) { .ficha { position: sticky; top: 92px; } }
+.ficha dl { margin: 0; }
+.ficha div { padding: 16px 0; border-bottom: 1px solid var(--linha); }
+.ficha div:last-child { border-bottom: 0; }
+.ficha dt { margin-bottom: 6px; }
+.ficha dd { margin: 0; font-size: 1.0625rem; line-height: 1.4; text-wrap: pretty; }
+.ficha dd small { display: block; margin-top: 2px; font-size: 0.875rem; color: var(--tinta-3); }
+.ficha dd a { color: var(--azul); font-weight: 700; text-underline-offset: 4px; }
+/* "Provisório" ao lado do endereço que ainda é da Vercel: o rótulo mono, num contorno */
+.ficha__selo {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; vertical-align: 2px;
+  border: 1px solid var(--linha-forte); border-radius: 999px;
+  font-family: var(--rotulo); font-size: 0.6875rem; font-weight: 500; line-height: 1.3;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--tinta-3); white-space: nowrap;
+}
+.ficha__pessoa { display: flex; align-items: center; gap: 14px; }
+
+.vizinhos { display: grid; gap: 12px; padding-block: 40px 96px; border-top: 1px solid var(--linha); }
+@media (min-width: 720px) { .vizinhos { grid-template-columns: 1fr 1fr; gap: 24px; } }
+.vizinho {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px;
+  padding: 18px 20px; border-radius: 16px; background: var(--superficie); box-shadow: 0 0 0 1px var(--linha);
+  text-decoration: none; transition: box-shadow 0.25s, transform 0.35s var(--sair);
+}
+.vizinho:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--linha-forte), 0 12px 24px -16px rgb(0 0 0 / 0.3); }
+.vizinho--prox { grid-template-columns: minmax(0, 1fr) auto; text-align: right; }
+/* Só a seta indica o sentido; a cor do produto fica na página dele */
+.vizinho__seta { width: 16px; text-align: center; font-size: 1rem; color: var(--tinta-3); transition: transform 0.35s var(--sair), color 0.25s; }
+.vizinho:hover .vizinho__seta { color: var(--tinta); }
+.vizinho--ant:hover .vizinho__seta { transform: translateX(-3px); }
+.vizinho--prox:hover .vizinho__seta { transform: translateX(3px); }
+.vizinho__rotulo { display: block; }
+.vizinho__titulo { display: block; font-family: var(--titulo); font-weight: 700; font-size: 1.125rem; line-height: 1.2; margin-top: 4px; }
+.vizinho--prox .vizinho__seta { order: 2; }
+
+/* ---------- Rodapé ---------- */
+.rodape { background: var(--papel); border-top: 1px solid var(--linha); }
+.rodape__grade { display: grid; gap: 40px; padding-block: 56px 48px; }
+@media (min-width: 960px) { .rodape__grade { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; } }
+.rodape__marca img { width: 100%; max-width: 460px; height: auto; }
+.rodape__marca p { margin-top: 20px; max-width: 30em; font-size: 0.9375rem; color: var(--tinta-2); text-wrap: pretty; }
+.rodape__rotulo { margin-bottom: 12px; }
+.rodape__lista ul { list-style: none; display: grid; gap: 4px; }
+.rodape__lista a { display: inline-block; padding: 4px 0; text-decoration: none; font-size: 0.9375rem; color: var(--tinta-2); }
+.rodape__lista a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
+
+.assinatura {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px;
+  padding: 16px var(--gutter); border-top: 1px solid var(--linha);
+  font-family: var(--codigo); font-size: 0.6875rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--tinta-3);
+}
+.assinatura a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none; transition: color 0.2s; }
+.assinatura a:hover { color: var(--tinta); }
+.assinatura svg { height: 24px; width: auto; }
+
+/* Troca de página: o fade fica no hub.js (some até o papel, aparece a partir dele) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
